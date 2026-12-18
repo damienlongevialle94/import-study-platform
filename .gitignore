@@ -1,0 +1,7 @@
+# Confidential data: never commit
+seed.sql
+supabase/seed.sql
+*.xlsx
+*.xlsm
+*.csv
+.DS_Store

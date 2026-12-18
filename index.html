@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Import study arbitrage</title>
+<link rel="icon" href="assets/logo-peers-group.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="band top"><div class="wrap topin"><span class="dev">Developed by <img src="assets/logo-peers-group.png" alt="Peers Group" width="150" height="57"></span><span class="who"><span id="sync" class="sync">Not signed in</span><span id="me" class="note"></span><button class="btn" id="logout" hidden>Sign out</button></span></div></div>
+<header class="band"><div class="wrap">
+<h1>Import study: sourcing level arbitration</h1>
+<p id="hsub">Sourcing scenarios 2027 to 2029</p>
+<nav id="nav" hidden><a href="#dashboard">Dashboard</a><a href="#management">Scenarios (Management vision)</a><a href="#country">Scenarios (Country vision)</a><a href="#assumptions">Assumptions &amp; definitions</a></nav>
+</div></header>
+
+<section id="login" class="band" hidden><div class="wrap"><div class="card">
+<h2>Sign in</h2>
+<p class="sub" id="loginTxt">Enter your work e-mail. You will receive a sign-in link valid for a few minutes. Access is limited to authorised people.</p>
+<form id="loginForm" class="ctl"><input type="email" id="email" required placeholder="name@company.com" autocomplete="email" aria-label="E-mail"><button class="btn pri" id="sendLink">Send me a sign-in link</button></form>
+<p class="note" id="loginMsg" role="status"></p></div></div></section>
+<section id="noaccess" class="band" hidden><div class="wrap"><div class="card"><h2>No access</h2><p class="sub" id="noaccessTxt"></p></div></div></section>
+<main id="app" hidden>
+<section id="v-dashboard" class="band"><div class="wrap">
+<h2 id="dh">Savings by scenario</h2>
+<p class="sub">Annual savings versus the current situation, on 2025 spend. Management vision and country vision are computed side by side.</p>
+<div class="steps"><div style="--c:var(--s1)"><b>Scenario 1 · 2027</b><span>Must be achievable by 2027</span></div><div style="--c:var(--s2)"><b>Scenario 2 · 2028</b><span>Must be achievable by 2028</span></div><div style="--c:var(--s3)"><b>Scenario 3 · 2029</b><span>Must be achievable by 2029</span></div></div>
+<div class="kpis" id="kpis"></div>
+<div class="ctl" style="margin-top:26px"><span class="note">Charts below:</span>
+<div class="chips" id="dview"><button data-v="m" aria-pressed="true">Management vision</button><button data-v="c" aria-pressed="false">Country vision</button></div></div>
+<div class="grid g2">
+<div class="panel"><h3>Savings by entity</h3><div class="leg"><span style="--c:var(--s1)">S1 · 2027</span><span style="--c:var(--s2)">S2 · 2028</span><span style="--c:var(--s3)">S3 · 2029</span></div><div class="bars" id="bEnt"></div></div>
+<div class="panel"><h3>Savings by market</h3><div class="leg"><span style="--c:var(--s1)">S1 · 2027</span><span style="--c:var(--s2)">S2 · 2028</span><span style="--c:var(--s3)">S3 · 2029</span></div><div class="bars" id="bMkt"></div></div>
+<div class="panel"><h3>Spend split by target level</h3><div class="leg"><span style="--c:var(--nc)">No change</span><span style="--c:var(--m80)">Mixed 80/20</span><span style="--c:var(--m50)">Mixed 50/50</span><span style="--c:var(--imp)">Import</span></div><div id="mix"></div></div>
+<div class="panel"><div class="ctl" style="justify-content:space-between;margin-bottom:4px"><h3 style="margin:0">Top 10 products (Category LV2) by savings</h3><div class="chips" id="tops"><button data-s="S1">S1</button><button data-s="S2">S2</button><button data-s="S3">S3</button></div></div>
+<p class="note" style="margin:0 0 6px">The 10 products (Category LV2) that generate the largest savings in the selected scenario, all entities combined. Each amount is that product's own saving.</p><div class="top"><ol id="topl"></ol></div><p class="note" id="negn"></p></div>
+</div>
+</div></section>
+
+<section id="v-management" class="band" hidden><div class="wrap">
+<h2>Scenarios (Management vision)</h2>
+<p class="sub">Management teams set a target sourcing level for each product (Category LV2) and each entity, as in the Excel file. For each entity, the grey block shows the current situation (sourcing mode and origin) and the pink block the target, with the entity spend and the rate applied.</p>
+<div id="m-ctl"></div>
+<div class="tot" id="m-tot"></div>
+<div class="lgd"><span style="--c:var(--nowbg)">Current situation (grey)</span><span style="--c:var(--futbg);--sh:inset 3px 0 0 var(--co)">Target situation (pink)</span><span style="--c:var(--chg)">Changed vs the Excel file</span></div>
+<div class="tw"><table><thead id="m-h"></thead><tbody id="m-b"></tbody><tfoot id="m-f"></tfoot></table></div>
+</div></section>
+
+<section id="v-country" class="band" hidden><div class="wrap">
+<h2>Scenarios (Country vision)</h2>
+<p class="sub">Each country gives its own view: first check and correct the base data (current sourcing mode and origin, dashed fields), then set its target level. Choose your entity to see only your column. Changes here never affect the management vision.</p>
+<div id="c-ctl"></div>
+<div class="tot" id="c-tot"></div>
+<div class="lgd"><span style="--c:var(--nowbg)">Current situation (grey)</span><span style="--c:var(--futbg);--sh:inset 3px 0 0 var(--co)">Target situation (pink)</span><span style="--c:var(--chg)">Changed vs the Excel file</span></div>
+<div class="tw"><table><thead id="c-h"></thead><tbody id="c-b"></tbody><tfoot id="c-f"></tfoot></table></div>
+</div></section>
+
+<section id="v-assumptions" class="band" hidden><div class="wrap">
+<h2>Assumptions &amp; definitions</h2>
+<p class="sub">Cost variation applied to spend, depending on the current sourcing mode and the target level. A negative % is a saving. The default grid applies to every product type unless a product type has its own rates.</p>
+<div class="grid g2">
+<div class="panel"><div class="ctl"><label for="famSel" class="note">Rates for</label><select id="famSel"></select></div>
+<p class="note" id="famNote" style="margin-top:-6px"></p>
+<div class="tw" style="border:0"><table class="rate"><thead><tr><th>Current → target</th><th class="n">No change</th><th class="n">Mixed 80/20</th><th class="n">Mixed 50/50</th><th class="n">Import</th></tr></thead><tbody id="rt"></tbody></table></div>
+<div class="fams" id="famList"></div>
+<p><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="asia" style="width:20px;height:20px"> Asia exception: 0 % when the origin is already in Asia (Producer and Mixed)</label></p>
+<div class="ctl"><button class="btn" id="famReset">Use default rates for this product type</button><button class="btn" id="rReset">Reset all rates</button><span id="rConf"></span></div>
+</div>
+<div class="panel defs"><h3>Definitions: current sourcing mode</h3><dl>
+<dt>Producer / Manufacturer</dt><dd>The entity buys directly from the company that grows, produces or processes the product. No intermediary between the producer and us.</dd>
+<dt>Distributor / Importer</dt><dd>The entity buys through an intermediary (importer, wholesaler, trader) that sources from producers, handles import, logistics and stock, and adds its margin.</dd>
+<dt>Mixed</dt><dd>Part of the volume is bought directly from producers and part through distributors. Assumed 50/50.</dd>
+<dt>N/A</dt><dd>Sourcing mode unknown or not filled in.</dd></dl>
+<h3 style="margin-top:18px">Definitions: target level</h3><dl>
+<dt>No change</dt><dd>The current sourcing mode is kept. No saving.</dd>
+<dt>Mixed 80/20</dt><dd>About 20 % of the volume moves to direct import from the producer; 80 % stays as today.</dd>
+<dt>Mixed 50/50</dt><dd>About half of the volume moves to direct import from the producer.</dd>
+<dt>Import</dt><dd>The whole volume is bought directly from the producer and imported by the group, removing the intermediary's margin.</dd></dl>
+<h3 style="margin-top:18px">Scenario horizons</h3><dl>
+<dt>Scenario 1</dt><dd>Must be achievable by 2027.</dd><dt>Scenario 2</dt><dd>Must be achievable by 2028.</dd><dt>Scenario 3</dt><dd>Must be achievable by 2029.</dd></dl></div>
+<div class="panel"><h3>Rules and conventions</h3><ul class="facts">
+<li>Saving = entity 2025 spend × (− cost variation). Savings are shown as positive amounts.</li>
+<li>Current Mixed is treated as 50/50 producer / distributor.</li>
+<li>N/A, blank and "?": Import −5 % by default; Mixed 80/20 and 50/50 pro rata (−1 % / −2.5 %).</li>
+<li>Asia origin when the origin field contains Asia, China, Japan, Korea, Vietnam, Thailand or Taiwan, including mixed origins (France / China, Europe / Asia…).</li>
+<li>Column mapping: Sourcing HG = France, Sourcing ES/PT = Spain.</li>
+<li>HG spend by country uses the file's allocation key (France 61 %, UK 14 %, IR 2 %, Spain 15 %, EE 8 %).</li>
+<li>Hidden columns of the source file are ignored.</li>
+</ul><p class="note" id="asiaN"></p></div>
+</div>
+</div></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
