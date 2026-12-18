@@ -184,32 +184,48 @@ document.getElementById('hsub').textContent=`2025 spend: ${M(TOT)} · ${D.length
 route();
 }
 
-/* ---------- sign-in and loading ---------- */
+/* ---------- sign-in and loading (name + shared access code, like Europe Snacks BFP) ---------- */
 (function(){
  const $=id=>document.getElementById(id);
  const cfg=window.APP_CONFIG||{};
  const show=id=>['login','noaccess'].forEach(x=>$(x).hidden=x!==id);
- if(!window.supabase||!cfg.SUPABASE_URL||cfg.SUPABASE_URL.includes('YOUR-PROJECT')){
+ if(!window.supabase||!cfg.SUPABASE_URL||/YOUR-/.test(cfg.SUPABASE_URL+cfg.SUPABASE_ANON_KEY)){
   show('noaccess');$('noaccessTxt').textContent='The platform is not configured yet: fill in config.js with the Supabase project URL and anon key (see README).';return}
- const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+ const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true}});
  let started=false;
+ const who=u=>(u.user_metadata&&u.user_metadata.name)||u.email||'participant';
+ async function allowed(){try{const {data}=await sb.rpc('is_allowed');return !!data}catch(e){return false}}
  async function open(session){
   if(started)return;started=true;show(null);
-  $('me').textContent=session.user.email||'';$('logout').hidden=false;$('sync').textContent='Loading…';
+  $('me').textContent=who(session.user);$('logout').hidden=false;$('sync').textContent='Loading…';
   const res=await sb.from('products').select('*').order('id');
   if(res.error||!res.data||!res.data.length){started=false;show('noaccess');$('sync').textContent='Signed in';
-   $('noaccessTxt').textContent=res.error?('The data could not be loaded: '+res.error.message):'Your account ('+(session.user.email||'')+') is not authorised to see this platform. Ask the administrator to add your e-mail.';return}
+   $('noaccessTxt').textContent=res.error?('The data could not be loaded: '+res.error.message):'This account has no access to the platform.';return}
   const D=res.data.map(r=>({id:r.id,m:r.market||'',l1:r.category_lv1||'',p:r.product,fam:r.family||'Other',be:r.buyer_eh||'',bh:r.buyer_hg||'',
    sk:[r.sku_eh||0,r.sku_hg||0],sp:(r.spend||[]).map(Number),o:(r.origin||[]).map(x=>x||''),rs:r.sourcing_raw||[],c:r.cur,pc:r.scenarios}));
   startApp(D,sb);
  }
- $('logout').onclick=async()=>{await sb.auth.signOut();location.replace(location.pathname)};
- $('loginForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('code').value;if(!email||!password)return;
-  $('signin').disabled=true;$('loginMsg').textContent='Signing in…';
-  const {error}=await sb.auth.signInWithPassword({email,password});
-  $('signin').disabled=false;$('code').value='';
-  $('loginMsg').textContent=error?'E-mail or access code not recognised.':''};
- sb.auth.onAuthStateChange((ev,session)=>{if(session&&!started)open(session)});
- sb.auth.getSession().then(({data})=>{if(data.session)open(data.session);else if(!started)show('login')});
+ async function check(){const {data}=await sb.auth.getSession();const s=data.session;
+  if(!s){show('login');return}
+  if(await allowed()){open(s);return}
+  // signed in but code not (or no longer) valid: ask for the code again, keep the name
+  show('login');$('name').value=who(s.user);$('loginMsg').textContent='Please enter the access code.';}
+ $('logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.replace(location.pathname)};
+ $('loginForm').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim(),code=$('code').value.trim();if(!name||!code)return;
+  $('signin').disabled=true;$('loginMsg').textContent='Checking…';
+  try{
+   let {data}=await sb.auth.getSession();
+   if(!data.session){const r=await sb.auth.signInAnonymously({options:{data:{name}}});if(r.error)throw r.error}
+   else if(data.session.user.is_anonymous){await sb.auth.updateUser({data:{name}})}
+   const {data:ok,error}=await sb.rpc('join_platform',{code});if(error)throw error;
+   $('code').value='';
+   if(ok){$('loginMsg').textContent='';const s=(await sb.auth.getSession()).data.session;open(s)}
+   else $('loginMsg').textContent='Wrong access code. Please check it and try again.';
+  }catch(err){$('loginMsg').textContent='Sign-in failed: '+(err.message||err)}
+  $('signin').disabled=false};
+ $('admForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:$('aemail').value.trim(),password:$('apass').value});$('apass').value='';
+  if(error){$('loginMsg').textContent='Sign-in failed: '+error.message;return}
+  if(await allowed())open((await sb.auth.getSession()).data.session);else{$('loginMsg').textContent='This e-mail is not an administrator of the platform.';await sb.auth.signOut()}};
+ check();
 })();
-

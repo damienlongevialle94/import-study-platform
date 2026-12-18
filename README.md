@@ -17,8 +17,9 @@ Developed by Peers Group.
 | Données de l'Excel, choix des utilisateurs, taux | Base Supabase (PostgreSQL, région UE) | Oui |
 | Fichier `seed.sql` (chargement des données) | Jamais dans GitHub : transmis à part | Oui |
 
-- On se connecte avec son e-mail et un **code d'accès** personnel, créé par l'administrateur. La plateforme n'envoie aucun e-mail.
-- La base n'accepte que les personnes dont l'e-mail figure dans la table `allowed_users`. Ce contrôle est fait par les règles de sécurité de la base (Row Level Security) : une personne non autorisée ne reçoit aucune donnée, même avec le lien du site.
+- Comme sur la plateforme Europe Snacks BFP, on entre son **nom** et le **code d'accès** commun. Aucun compte Supabase n'est nécessaire et aucun e-mail n'est envoyé. Supabase ouvre une session anonyme, et la base vérifie le code (stocké uniquement sous forme chiffrée) avant de donner accès aux données.
+- Les administrateurs dont l'e-mail figure dans `allowed_users` peuvent aussi se connecter avec un e-mail et un mot de passe (lien « Administrator sign-in »).
+- Sans le bon code, la base ne renvoie aucune donnée, même à quelqu'un qui a le lien du site. Ce contrôle est fait par les règles de sécurité de la base (Row Level Security).
 - La clé `anon` de `config.js` est prévue pour être publique. Ce sont les règles de la base qui protègent les données, pas cette clé.
 - La base enregistre qui a modifié chaque choix, et quand (`updated_by`, `updated_at`).
 
@@ -36,10 +37,11 @@ Developed by Peers Group.
    on conflict do nothing;
    ```
 
-### 2. Régler la connexion (aucun e-mail n'est envoyé)
-1. **Authentication → Sign In / Providers → Email** : laisse le fournisseur Email activé et désactive **Confirm email**. Désactive aussi **Allow new users to sign up**, pour que personne ne puisse se créer un compte seul.
-2. **Authentication → Users → Add user → Create new user** : saisis l'e-mail de la personne et son code d'accès (12 caractères minimum conseillés), et coche **Auto Confirm User**. Utilise le même e-mail que dans `allowed_users`.
-3. Transmets à la personne l'adresse du site et son code d'accès, par deux canaux différents si possible (par exemple l'adresse par e-mail et le code par SMS).
+### 2. Mettre en place le code d'accès (aucun e-mail n'est envoyé)
+1. **SQL Editor** : exécute `supabase/access_code.sql`.
+2. **Authentication → Sign In / Providers** : active **Allow anonymous sign-ins**.
+3. **SQL Editor** : choisis le code (8 caractères minimum) et exécute `select public.set_access_code('ton-code');`.
+4. Transmets aux utilisateurs l'adresse du site et le code, de préférence par deux canaux différents.
 
 ### 3. Renseigner `config.js`
 Dans **Project Settings → API**, copie la **Project URL** et la clé **anon public** dans `config.js`, puis fais un commit.
@@ -52,9 +54,10 @@ Dans **Project Settings → API**, copie la **Project URL** et la clé **anon pu
 Autre possibilité : GitHub Pages. Il demande un dépôt public ou un abonnement GitHub payant. Le code ne contient aucune donnée, donc un dépôt public reste sûr.
 
 ## Gestion courante
-- **Donner l'accès à quelqu'un** : ajoute son e-mail dans `allowed_users` (étape 1.4), puis crée son compte avec un code d'accès (étape 2.2).
-- **Changer un code d'accès** : Authentication → Users → la personne → **Reset password** n'est pas adapté (il envoie un e-mail) ; supprime l'utilisateur et recrée-le avec un nouveau code.
-- **Retirer un accès** : `delete from public.allowed_users where email = '...';` (la personne ne voit plus rien dès son prochain chargement de page).
+- **Donner l'accès à quelqu'un** : envoie-lui l'adresse du site et le code d'accès.
+- **Changer le code et couper tous les accès en cours** : `select public.set_access_code('nouveau-code', true);`. Chacun devra saisir le nouveau code.
+- **Voir qui est entré** : `select name, joined_at from public.members order by joined_at desc;`
+- **Voir qui a modifié quoi** : `select * from public.changes_log order by updated_at desc;`
 - **Mettre à jour les données de l'Excel** : `python tools/excel_to_seed.py "fichier.xlsx" > seed.sql`, puis exécute `seed.sql` dans le SQL Editor. Garde l'ordre des lignes de l'onglet *Scenario per country* : les choix déjà saisis sont rattachés au numéro de ligne.
 - **Exporter les choix** : bouton *Copy table* dans chaque onglet (collage direct dans Excel), ou **Table Editor → overrides → Export CSV** dans Supabase.
 - **Revenir à l'Excel** : `delete from public.overrides;` efface tous les choix saisis.

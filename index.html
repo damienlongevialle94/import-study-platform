@@ -19,14 +19,19 @@
 </div></header>
 
 <section id="login" class="band" hidden><div class="wrap"><div class="card">
-<h2>Sign in</h2>
-<p class="sub">Enter your e-mail and the access code you received from Peers Group.</p>
+<h2>Welcome</h2>
+<p class="sub">Enter your name and the access code shared by Peers Group to open the platform. Your name is recorded with the changes you make.</p>
 <form id="loginForm" class="login">
-<label for="email">E-mail</label><input type="email" id="email" required autocomplete="username" placeholder="name@company.com">
-<label for="code">Access code</label><input type="password" id="code" required autocomplete="current-password">
-<button class="btn pri" id="signin">Sign in</button></form>
-<p class="note" id="loginMsg" role="status"></p>
-<p class="note">Lost your code? Contact Peers Group.</p></div></div></section>
+<label for="name" id="nameLbl">Your name</label><input id="name" required maxlength="60" autocomplete="name" placeholder="First and last name">
+<label for="code">Access code</label><input type="password" id="code" required maxlength="60" autocomplete="off">
+<button class="btn pri" id="signin">Enter the platform</button></form>
+<p class="note" id="loginMsg" role="alert"></p>
+<details class="adm"><summary class="note">Administrator sign-in</summary>
+<form id="admForm" class="login">
+<label for="aemail">E-mail</label><input type="email" id="aemail" required autocomplete="username">
+<label for="apass">Password</label><input type="password" id="apass" required autocomplete="current-password">
+<button class="btn" id="asignin">Sign in</button></form></details>
+</div></div></section>
 <section id="noaccess" class="band" hidden><div class="wrap"><div class="card"><h2>No access</h2><p class="sub" id="noaccessTxt"></p></div></div></section>
 <main id="app" hidden>
 <section id="v-dashboard" class="band"><div class="wrap">
