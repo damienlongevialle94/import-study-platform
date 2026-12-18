@@ -119,3 +119,7 @@ header:has(nav[hidden]){padding-bottom:22px!important}
 .login input{font:16px Moderat,"Inter Tight",Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:44px}
 .login .btn{margin-top:8px;justify-self:start}
 .adm{margin-top:14px}.adm summary{cursor:pointer;min-height:32px}
+.topscroll{overflow-x:auto;overflow-y:hidden;position:sticky;top:0;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:6px;scrollbar-width:auto;scrollbar-color:var(--co) var(--zone)}
+.topscroll>div{height:14px}
+.topscroll::-webkit-scrollbar{height:14px}.topscroll::-webkit-scrollbar-track{background:var(--zone);border-radius:8px}.topscroll::-webkit-scrollbar-thumb{background:var(--co);border-radius:8px}
+.topscroll.off{display:none}

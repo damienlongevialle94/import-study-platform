@@ -142,7 +142,7 @@ function row(v,ri){const r=D[ri],s=ui[v].s,cs=cols(v);
  (all!==null?`<td><div class="fut"><span class="tag">Target ${s}</span><select id="${v}-a-${ri}" data-f="all" aria-label="All entities ${esc(r.p)}"${readOnly?' disabled':''}>${opt(TG,TL,all,true)}</select></div></td>`:'')+
  cs.map(i=>{const t=tgt(v,s,ri,i),c=cur(v,ri,i),o=org(v,ri,i),as=isAsia(v,ri,i),rr=rate(v,ri,i,t),x=r.sp[i];const tc=t!==r.pc[s][i],bc=v==='c'&&c!==r.c[i],oc=v==='c'&&o!==r.o[i];
   const asb=as?'<span class="as">Asia</span>':'';
-  return `<td class="cc${x<=0?' zero':''}"><div class="now"><span class="tag">Current</span>${v==='c'?`<select class="base${bc?' chg':''}" id="c-b-${ri}-${i}" data-f="b" data-i="${i}" aria-label="Current sourcing ${esc(r.p)} ${CN[i]}" title="Base data: current sourcing mode"${readOnly?' disabled':''}>${opt(CUR,CL,c)}</select><input class="org${oc?' chg':''}" id="c-o-${ri}-${i}" data-f="o" data-i="${i}" value="${esc(o)}" placeholder="Origin" aria-label="Origin ${esc(r.p)} ${CN[i]}" title="Base data: origin of the product"${readOnly?' disabled':''}>${asb}`:`<div class="nowt"><b>${CL[c]}</b> · ${esc(o||'N/A')}${asb}</div>`}</div><div class="fut"><span class="tag">Target ${s}</span><select class="${tc?'chg':''}" id="${v}-t-${ri}-${i}" data-f="t" data-i="${i}" aria-label="Target ${esc(r.p)} ${CN[i]}"${readOnly?' disabled':''}>${opt(TG,TL,t)}</select><div class="meta">${K(x)}${t!=='NC'?` · <b class="${rr>0?'neg':''}">${pc(rr)}</b>`:''}</div></div></td>`}).join('')+
+  return `<td class="cc${x<=0?' zero':''}"><div class="now"><span class="tag"><b>${CN[i]}</b> · Current</span>${v==='c'?`<select class="base${bc?' chg':''}" id="c-b-${ri}-${i}" data-f="b" data-i="${i}" aria-label="Current sourcing ${esc(r.p)} ${CN[i]}" title="Base data: current sourcing mode"${readOnly?' disabled':''}>${opt(CUR,CL,c)}</select><input class="org${oc?' chg':''}" id="c-o-${ri}-${i}" data-f="o" data-i="${i}" value="${esc(o)}" placeholder="Origin" aria-label="Origin ${esc(r.p)} ${CN[i]}" title="Base data: origin of the product"${readOnly?' disabled':''}>${asb}`:`<div class="nowt"><b>${CL[c]}</b> · ${esc(o||'N/A')}${asb}</div>`}</div><div class="fut"><span class="tag"><b>${CN[i]}</b> · Target ${s}</span><select class="${tc?'chg':''}" id="${v}-t-${ri}-${i}" data-f="t" data-i="${i}" aria-label="Target ${esc(r.p)} ${CN[i]}"${readOnly?' disabled':''}>${opt(TG,TL,t)}</select><div class="meta">${K(x)}${t!=='NC'?` · <b class="${rr>0?'neg':''}">${pc(rr)}</b>`:''}</div></div></td>`}).join('')+
  `<td class="n"><b class="${sv<-0.5?'neg':''}">${K(sv)}</b></td></tr>`}
 function totals(v){const s=ui[v].s,a=agg(v,s),cs=cols(v);
  document.getElementById(v+'-tot').innerHTML=`<div class="kv${a.tot<0?' neg':''}">${M(a.tot)}</div><span>${s} · ${YR[s]} · ${P(a.tot/TOT)} of spend, all entities</span>`+CN.map((c,i)=>`<span>${c} <b class="${a.ent[i]<-0.5?'neg':''}">${K(a.ent[i])}</b></span>`).join('');
@@ -228,4 +228,15 @@ route();
   if(error){$('loginMsg').textContent='Sign-in failed: '+error.message;return}
   if(await allowed())open((await sb.auth.getSession()).data.session);else{$('loginMsg').textContent='This e-mail is not an administrator of the platform.';await sb.auth.signOut()}};
  check();
+})();
+
+/* ---------- top horizontal scrollbar for the scenario tables ---------- */
+(function(){
+ document.querySelectorAll('#v-management .tw, #v-country .tw').forEach(tw=>{
+  const bar=document.createElement('div');bar.className='topscroll';bar.setAttribute('aria-hidden','true');bar.innerHTML='<div></div>';tw.before(bar);
+  bar.addEventListener('scroll',()=>{if(tw.scrollLeft!==bar.scrollLeft)tw.scrollLeft=bar.scrollLeft});
+  tw.addEventListener('scroll',()=>{if(bar.scrollLeft!==tw.scrollLeft)bar.scrollLeft=tw.scrollLeft});
+  const fit=()=>{const t=tw.querySelector('table'),w=t?t.scrollWidth:0;bar.firstChild.style.width=w+'px';bar.classList.toggle('off',!w||w<=tw.clientWidth+1)};
+  new ResizeObserver(fit).observe(tw);new MutationObserver(fit).observe(tw,{childList:true,subtree:true});fit();
+ });
 })();
