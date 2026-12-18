@@ -111,5 +111,11 @@ do $$ begin
   begin alter publication supabase_realtime add table public.settings;  exception when duplicate_object then null; end;
 end $$;
 
--- 7. Allowed users: add one line per person (run again whenever needed) --------
+-- 7. Table access for signed-in users (rows still filtered by the policies above)
+revoke all on public.allowed_users, public.products, public.overrides, public.settings from anon;
+grant select on public.products to authenticated;
+grant select, insert, update, delete on public.overrides to authenticated;
+grant select, insert, update on public.settings to authenticated;
+
+-- 8. Allowed users: add one line per person (run again whenever needed) --------
 -- insert into public.allowed_users (email) values ('damien@example.com') on conflict do nothing;
