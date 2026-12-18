@@ -204,11 +204,11 @@ route();
   startApp(D,sb);
  }
  $('logout').onclick=async()=>{await sb.auth.signOut();location.replace(location.pathname)};
- $('loginForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim();if(!email)return;
-  $('sendLink').disabled=true;$('loginMsg').textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:cfg.ALLOW_NEW_USERS!==false}});
-  $('sendLink').disabled=false;
-  $('loginMsg').textContent=error?('Could not send the link: '+error.message):'Check your inbox: a sign-in link has been sent to '+email+'. You can close this tab.'};
+ $('loginForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('code').value;if(!email||!password)return;
+  $('signin').disabled=true;$('loginMsg').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  $('signin').disabled=false;$('code').value='';
+  $('loginMsg').textContent=error?'E-mail or access code not recognised.':''};
  sb.auth.onAuthStateChange((ev,session)=>{if(session&&!started)open(session)});
  sb.auth.getSession().then(({data})=>{if(data.session)open(data.session);else if(!started)show('login')});
 })();
