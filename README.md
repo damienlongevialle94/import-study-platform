@@ -9,11 +9,13 @@ Plateforme web pour arbitrer le niveau d'import de chaque produit (Category LV2)
 
 Developed by Peers Group.
 
+**Adresse de la plateforme : https://damienlongevialle94.github.io/import-study-platform/**
+
 ## Architecture et sécurité
 
 | Élément | Où | Contient des données ? |
 |---|---|---|
-| Code (`index.html`, `app.js`, `styles.css`, `config.js`) | Ce dépôt GitHub, puis un hébergement statique (Netlify) | Non |
+| Code (`index.html`, `app.js`, `styles.css`, `config.js`) | Ce dépôt GitHub (public), publié avec GitHub Pages | Non |
 | Données de l'Excel, choix des utilisateurs, taux | Base Supabase (PostgreSQL, région UE) | Oui |
 | Fichier `seed.sql` (chargement des données) | Jamais dans GitHub : transmis à part | Oui |
 
